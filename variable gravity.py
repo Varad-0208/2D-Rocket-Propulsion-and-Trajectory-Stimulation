@@ -8,12 +8,13 @@ G = 6.674e-11
 M = 5.972e24
 R = 6.371e6
 
-# Initial conditions
-h0 = 1000       # Initial height (m)
-v0 = 0          # Initial velocity (m/s)
 
-dt = 0.1
-total_time = 100
+h0 = float(input("Enter initial height (m): "))
+v0 = float(input("Enter initial velocity (m/s): "))
+dt = float(input("Enter time step (s): "))
+total_time = float(input("Enter total time (s): "))
+
+
 
 
 def variable_gravity(t, y):
@@ -37,6 +38,7 @@ solution = solve_ivp(
     t_eval=t
 )
 
+t = np.arange(0, total_time + dt, dt)
 
 height = solution.y[0]
 velocity = solution.y[1]
