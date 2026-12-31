@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import solve_ivp
-from scipy.constants import constants
+from scipy.constants import G
 import math
 
 
@@ -16,13 +16,12 @@ vx0 = v0*np.cos(theta)
 vy0 = v0*np.sin(theta)
 M_earth = 5.972 * 10**24
 R_earth = 6.371 * 10**6
-G = constants.G
 Dry_mass = 200
 Prop_mass = 800
 mdot = 10
 Ve = 2500
 m0 = 1000
-t_burn = int(Prop_mass/mdot)
+t_burn = (Prop_mass/mdot)
 
 
 # Defining the function for velocity
@@ -82,8 +81,12 @@ def projectile(t,y, burning):
    dxdt = vx
    dhdt = vy
 
-   ux = vx/speed
-   uy = vy/speed
+   if speed >= 1e-5:
+    ux = (vx)/speed
+    uy = (vy)/speed
+   else: 
+    ux = 0
+    uy = 0
 
    dvxdt = (F/m-(0.5*rho*Cd*A*speed**2)/m)*ux
    dvydt = (F/m-(0.5*rho*Cd*A*speed**2)/m)*uy-g
@@ -111,7 +114,9 @@ sol1 = solve_ivp(
     args = (True,),
     t_eval = t_eval,
     events = hit_ground,
-    dense_output=True
+    dense_output=True,
+    rtol=1e-8,
+    atol=1e-10
     )
 
 if sol1.status == 1:          
@@ -124,7 +129,9 @@ else:
         args=(False,), 
         events=hit_ground,
         max_step=0.5, 
-        dense_output=True
+        dense_output=True,
+        rtol=1e-8,
+        atol=1e-10
     )
     t_end = sol2.t[-1]
 
@@ -169,3 +176,15 @@ plt.legend()
 plt.grid(True)
 plt.show()
 
+if sol1.status == 1:
+
+    print("\nGROUND IMPACT DURING BURN")
+
+    print("Impact time:", sol1.t[-1])
+    print("Altitude:", sol1.y[1, -1])
+    print("Mass:", sol1.y[4, -1])
+    print("Horizontal velocity:", sol1.y[2, -1])
+    print("Vertical velocity:", sol1.y[3, -1])
+
+    print("Vertical acceleration:",
+          projectile(sol1.t[-1], sol1.y[:, -1], True)[3])
